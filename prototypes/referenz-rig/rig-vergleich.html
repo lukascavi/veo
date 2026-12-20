@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYP · Referenz-Rig: Varianten vergleichen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --akzent:#0b6e8a; --akzent-hell:#d7eef4; --text:#1d2327; --grau:#6b7780; --linie:#dde3e7; --bg:#f7f9fa; --warn:#c2410c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--text); background:var(--bg); }
+  header { padding:20px 28px 12px; background:#fff; border-bottom:1px solid var(--linie); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .proto { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.06em; color:var(--warn); border:1px solid var(--warn); border-radius:3px; padding:1px 6px; margin-right:8px; vertical-align:2px; }
+  .intro { max-width:1100px; color:#39434a; margin:6px 0 0; }
+  .intro p { margin:4px 0; }
+  main { display:grid; grid-template-columns: 340px 1fr; gap:18px; padding:18px 28px 40px; }
+  .karte { background:#fff; border:1px solid var(--linie); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
+  label.feld { display:block; margin:8px 0 2px; color:var(--grau); font-size:12px; }
+  select, input[type=number] { width:100%; padding:5px 6px; border:1px solid #c9d2d8; border-radius:5px; background:#fff; font:inherit; }
+  input[type=range] { width:100%; accent-color:var(--akzent); }
+  .zeile { display:flex; gap:8px; align-items:center; }
+  .zeile > * { flex:1; }
+  button { font:inherit; padding:6px 10px; border-radius:6px; border:1px solid var(--akzent); background:#fff; color:var(--akzent); cursor:pointer; }
+  button.voll { background:var(--akzent); color:#fff; }
+  button:disabled { opacity:.4; cursor:default; }
+  .knoepfe { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .anzahl button.aktiv { background:var(--akzent); color:#fff; }
+  .kam { border-top:1px solid var(--linie); padding-top:8px; margin-top:8px; }
+  .kam b { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-1px; margin-right:6px; }
+  .wert { font-variant-numeric: tabular-nums; color:var(--text); }
+  .kennzahlen { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+  .kz { border:1px solid var(--linie); border-radius:6px; padding:8px 10px; }
+  .kz .n { font-size:11px; color:var(--grau); }
+  .kz .v { font-size:20px; font-variant-numeric: tabular-nums; }
+  .kz .d { font-size:11px; height:14px; }
+  .kz.geaendert { border-color:var(--akzent); background:var(--akzent-hell); }
+  .besser { color:#15803d; } .schlechter { color:var(--warn); }
+  .grid2 { display:grid; grid-template-columns: 1fr; gap:16px; }
+  canvas { display:block; max-width:100%; }
+  .ansichten { display:flex; flex-wrap:wrap; gap:10px; }
+  .ansicht { font-size:12px; color:var(--grau); }
+  .legende { display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--grau); margin-top:6px; align-items:center; }
+  .legende i { display:inline-block; width:14px; height:10px; margin-right:4px; vertical-align:-1px; border:1px solid #0001; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; font-variant-numeric: tabular-nums; }
+  th, td { text-align:right; padding:5px 8px; border-bottom:1px solid var(--linie); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--grau); font-weight:500; }
+  tr.laden { cursor:pointer; } tr.laden:hover td { background:var(--akzent-hell); }
+  .tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--linie); margin-bottom:10px; }
+  .tabs button { border:none; border-bottom:2px solid transparent; border-radius:0; padding:6px 10px; color:var(--grau); }
+  .tabs button.aktiv { color:var(--akzent); border-bottom-color:var(--akzent); }
+  .schritte { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .schritte button { text-align:left; }
+  .schritte button.erledigt { border-color:var(--linie); color:var(--grau); }
+  .schritte button.naechster { background:var(--akzent); color:#fff; }
+  .hinweis { font-size:12px; color:var(--grau); }
+  .aenderung { font-size:12px; color:var(--akzent); min-height:16px; }
+  textarea { width:100%; height:120px; font:11px/1.3 ui-monospace, Consolas, monospace; }
+  .rechnet { color:var(--warn); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="proto">PROTOTYP · WEGWERFEN</span>Referenz-Rig: Welche Kamera-Anordnung deckt den Platz am besten ab?</h1>
+  <div class="intro">
+    <p><b>Frage (Issue #11):</b> Wie viele Actioncams, in welcher Höhe, mit welchem Schwenk und welcher Neigung, und welches Kameramodell, damit ein Stativ von höchstens 5 m Höhe den ganzen Platz (105 × 68 m) abdeckt? Verglichen wird nach <b>abgedecktem Platzanteil</b> und nach <b>Auflösung in m pro Pixel an der fernen Seitenlinie</b>.</p>
+    <p>Die Rechnung verwendet <b>echte Linsenprofile</b> aus der Gyroflow-Datenbank (Kannala-Brandt, CC0) und dieselbe Abbildung wie die spätere Software. Das Stativ steht wie in <code>kameras.py</code> auf Höhe der Mittellinie hinter der Seitenlinie, die Objektive sitzen 10 cm über der Stativspitze. Ein Punkt gilt als abgedeckt, wenn ein Spieler dort <b>ganz</b> im Bild ist, also Fußpunkt und Kopf (1,80 m).</p>
+    <p class="hinweis">Annahme zur Art des Prototyps: Die Frage betrifft Geometrie und Kennzahlen, nicht das Aussehen einer Oberfläche. Deshalb ist das hier eine Logik-Demo. Das Modul <code>RigModel</code> rechnet rein, ohne DOM. Daneben baut <code>rig_in_blender.py</code> eine exportierte Variante in der Blender-Szene nach und rendert sie zur Kontrolle.</p>
+  </div>
+</header>
+
+<main>
+<aside>
+  <div class="karte">
+    <h2>Freies Ausprobieren</h2>
+    <label class="feld">Kameramodell (Linsenprofil)</label>
+    <select id="linse"></select>
+    <div class="hinweis" id="linseInfo"></div>
+    <label class="feld">Aufnahmeauflösung</label>
+    <select id="aufloesung"><option>4K</option><option>2.7K</option><option>1080p</option></select>
+    <label class="feld">Anzahl Kameras</label>
+    <div class="knoepfe anzahl" id="anzahl"></div>
+    <label class="feld">Stativhöhe: <span class="wert" id="hoeheW"></span></label>
+    <input type="range" id="hoehe" min="2" max="5" step="0.1">
+    <label class="feld">Abstand hinter der Seitenlinie: <span class="wert" id="abstandW"></span></label>
+    <input type="range" id="abstand" min="0" max="15" step="0.5">
+    <div class="zeile" style="margin-top:8px">
+      <label><input type="checkbox" id="hochformat"> Hochformat (um 90° gedreht)</label>
+    </div>
+    <label class="feld">Wann gilt ein Punkt als abgedeckt?</label>
+    <select id="kriterium"><option value="ganz">Spieler ganz im Bild (Fuß und Kopf)</option><option value="fuss">Nur Fußpunkt im Bild</option></select>
+    <div id="kameras"></div>
+    <div class="knoepfe">
+      <button class="voll" id="optimieren">Winkel optimieren</button>
+      <button id="merken">Variante merken</button>
+    </div>
+    <div class="rechnet" id="rechnet"></div>
+  </div>
+
+  <div class="karte">
+    <h2>Geführte Durchgänge</h2>
+    <div class="tabs" id="tabs"></div>
+    <div id="szene"></div>
+  </div>
+
+  <div class="karte">
+    <h2>Für Blender exportieren</h2>
+    <p class="hinweis">Die aktuelle Variante als JSON. Mit <code>blender -b abstoss_433_vs_442raute.blend -P prototypes/referenz-rig/rig_in_blender.py -- variante.json</code> nachbauen und rendern.</p>
+    <div class="knoepfe"><button id="exportKopieren">Kopieren</button><button id="exportLaden">Als Datei speichern</button></div>
+    <textarea id="export" readonly></textarea>
+  </div>
+</aside>
+
+<section>
+  <div class="karte">
+    <h2>Zustand der Variante</h2>
+    <div class="aenderung" id="aenderung"></div>
+    <div class="kennzahlen" id="kennzahlen"></div>
+  </div>
+
+  <div class="karte">
+    <div class="zeile" style="justify-content:space-between">
+      <h2 style="flex:none">Draufsicht</h2>
+      <select id="faerbung" style="width:auto; flex:none">
+        <option value="anzahl">Färbung: Anzahl Kameras</option>
+        <option value="tiefe">Färbung: Auflösung quer (m/px, beste Kamera)</option>
+      </select>
+    </div>
+    <canvas id="karte" width="1100" height="620"></canvas>
+    <div class="legende" id="legende"></div>
+  </div>
+
+  <div class="karte">
+    <h2>Was jede Kamera sieht</h2>
+    <p class="hinweis">Spielfeldlinien und Spieler (1,80 m, weiß) an den Ecken und an der fernen Seitenlinie, projiziert mit dem Linsenprofil.</p>
+    <div class="ansichten" id="ansichten"></div>
+  </div>
+
+  <div class="karte">
+    <h2>Gemerkte Varianten</h2>
+    <p class="hinweis">Eine Zeile anklicken, um die Variante wieder zu laden.</p>
+    <table id="vergleich"></table>
+  </div>
+</section>
+</main>
+
+<!-- ================================================================== -->
+<!-- RigModel: die eigentliche Logik. Rein, ohne DOM, herauslösbar.     -->
+<!-- ================================================================== -->
+<script id="rig-model">
+const RigModel = (() => {
+  const GRAD = Math.PI / 180;
+  const FELD = { laenge: 105, breite: 68 };
+  const KOPF = 1.8, BALL = 0.22, OBJEKTIV_UEBER_STATIV = 0.10;
+  const BREITEN = { '4K': 3840, '2.7K': 2704, '1080p': 1920 };
+
+  const aequidistant = (diagGrad, w = 1920, h = 1080) => {
+    const f = Math.hypot(w, h) / 2 / (diagGrad / 2 * GRAD);
+    return { w, h, fx: f, fy: f, cx: (w - 1) / 2, cy: (h - 1) / 2, k: [0, 0, 0, 0] };
+  };
+
+  // Gyroflow-Linsenprofile (CC0), opencv_fisheye = Kannala-Brandt KB4, bei calib_dimension
+  const LINSEN = {
+    rollei9splus: { name: 'Rollei Actioncam 9s Plus', nativ: 3840, profil: 'Rollei_9s Plus_2.75 mm 2.8__4k_16by9_3840x2160-60.00fps', w: 3840, h: 2160, fx: 2113.88, fy: 2113.97, cx: 1973.09, cy: 1031.82, k: [-0.051759, 0.077567, -0.083528, -0.035014] },
+    ek7000pro: { name: 'AKASO EK7000 Pro', nativ: 2688, profil: 'AKASO_EK7000pro_170__4k_16by9_3840x2160-30.00fps', w: 3840, h: 2160, fx: 2154.52, fy: 2149.82, cx: 1920.91, cy: 1064.61, k: [-0.033644, 0.008441, -0.017521, 0.01427] },
+    v50elite: { name: 'AKASO V50 Elite (Wide, > 80 €)', nativ: 3840, profil: 'AKASO_V50 Elite_Wide__4k_16by9_3840x2160-60.00fps', w: 3840, h: 2160, fx: 2177.16, fy: 2175.08, cx: 1908.76, cy: 1094.78, k: [-0.035648, -0.00253, -0.004661, 0.002071] },
+    brave4: { name: 'AKASO Brave 4 (> 80 €)', profil: 'AKASO_Brave 4 4k___1080p_16by9_1920x1080-60.00fps (bei 1080p gemessen)', w: 1920, h: 1080, fx: 993.48, fy: 997.93, cx: 871.94, cy: 509.82, k: [-0.024418, 0.090628, 0.036525, -0.053431] },
+    ek7000: { name: 'AKASO EK7000', nativ: 2688, profil: 'AKASO_EK7000___1080p_16by9_1920x1080-60.00fps - Jeromy Nichols (bei 1080p gemessen)', w: 1920, h: 1080, fx: 1151.09, fy: 1149.77, cx: 949.85, cy: 569.61, k: [-0.047968, -0.00976, 0.031231, -0.019088] },
+    sj4000air: { name: 'SJCAM SJ4000 Air (Wide)', nativ: 2560, profil: 'SJCAM_4000 AIR_Wide__4k_16by9_3840x2160-30.01fps', w: 3840, h: 2160, fx: 2467.67, fy: 2471.07, cx: 1948.7, cy: 1062.3, k: [-0.12518, -0.004497, 0.000953, 0.005288] },
+    campark_x30: { name: 'Campark X30 (kaum erhältlich)', profil: 'CamPark_X30_150__4k_16by9_3840x2160-30.06fps', w: 3840, h: 2160, fx: 2131.21, fy: 2131.13, cx: 2012.85, cy: 1129.66, k: [-0.043779, 0.000185, 0.001215, 0.000891] },
+    apeman4k: { name: 'APEMAN 4K (Modell offen, kaum erhältlich)', profil: 'apeman_4k___4k_16by9_3840x2160-25.00fps', w: 3840, h: 2160, fx: 2289.85, fy: 2287.09, cx: 2027.24, cy: 1073.57, k: [-0.076338, 0.111065, -0.189504, 0.122355] },
+    apeman_a77: { name: 'APEMAN A77 (kaum erhältlich)', profil: 'apeman_A77___4k_16by9_3840x2160-30.03fps', w: 3840, h: 2160, fx: 2270.36, fy: 2269.45, cx: 1932.44, cy: 1154.52, k: [0.021669, -0.063756, 0.197881, -0.208493] },
+    ct9000: { name: 'Crosstour CT9000 (4K wohl hochgerechnet)', profil: 'Crosstour_CT 9000___4k_16by9_3840x2160-30.04fps', w: 3840, h: 2160, fx: 2291.32, fy: 2290.63, cx: 1852.76, cy: 993.49, k: [-0.00743, 0.112076, -0.259515, 0.215636] },
+    yi4k: { name: 'YI 4K (nur gebraucht)', nativ: 3840, profil: 'Xiaomi_Yi 4k___4k_16by9_3840x2160-29.97fps', w: 3840, h: 2160, fx: 1701.14, fy: 1699.72, cx: 1911.71, cy: 1061.49, k: [0.10377, -0.021096, 0.000935, 0.000708] },
+    annahme170: { name: 'Annahme der Szene: 170° diagonal', profil: 'kameras.py, Herstellerangabe, äquidistant', ...aequidistant(170) },
+    annahme140: { name: 'Annahme der Szene: 140° diagonal (K-06)', profil: 'kameras.py, Herstellerangabe, äquidistant', ...aequidistant(140) },
+  };
+
+  // ---------- Kannala-Brandt ----------
+  const thd = (k, t) => { const t2 = t * t; return t * (1 + t2 * (k[0] + t2 * (k[1] + t2 * (k[2] + t2 * k[3])))); };
+  const dthd = (k, t) => { const t2 = t * t; return 1 + t2 * (3 * k[0] + t2 * (5 * k[1] + t2 * (7 * k[2] + t2 * 9 * k[3]))); };
+
+  function linse(id, aufloesung) {
+    // Hochgerechnetes "4K" bringt kein Detail: gerechnet wird mit der echten Bildbreite
+    const p = LINSEN[id], W = Math.min(BREITEN[aufloesung], p.nativ || Infinity), s = W / p.w;
+    const L = { id, ...p, gewaehlt: BREITEN[aufloesung], w: W, h: Math.round(p.h * s), fx: p.fx * s, fy: p.fy * s, cx: (p.cx + 0.5) * s - 0.5, cy: (p.cy + 0.5) * s - 0.5, skaliert: s !== 1 };
+    // Polynom nur glaubwürdig, solange es nicht abflacht (dθd/dθ ≥ 0,5). Dahinter faltet es sich bei
+    // manchen Gyroflow-Profilen zurück (Kalibrierung deckte den Bildrand nicht ab): dort gilt nichts als sichtbar.
+    let tMono = Math.PI;
+    for (let t = 0; t < Math.PI; t += 0.002) if (dthd(L.k, t) < 0.5) { tMono = t; break; }
+    const umkehr = (td) => { let a = 0, b = tMono; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (thd(L.k, m) < td) a = m; else b = m; } return (a + b) / 2; };
+    const rEcke = Math.max(...[[0, 0], [L.w - 1, 0], [0, L.h - 1], [L.w - 1, L.h - 1]].map(([u, v]) => Math.hypot((u - L.cx) / L.fx, (v - L.cy) / L.fy)));
+    L.thetaMax = Math.min(tMono, umkehr(rEcke) + 0.02);
+    L.umkehr = umkehr;
+    // Anteil der Bildfläche, den das Profil nicht beschreibt
+    const rGrenze = thd(L.k, tMono); let aus = 0;
+    for (let i = 0; i < 64; i++) for (let j = 0; j < 36; j++) if (Math.hypot(((i + .5) / 64 * L.w - L.cx) / L.fx, ((j + .5) / 36 * L.h - L.cy) / L.fy) > rGrenze) aus++;
+    L.ungueltig = aus / (64 * 36);
+    L.hfov = (umkehr((L.w - 1 - L.cx) / L.fx) + umkehr(L.cx / L.fx)) / GRAD;
+    L.vfov = (umkehr((L.h - 1 - L.cy) / L.fy) + umkehr(L.cy / L.fy)) / GRAD;
+    L.dfov = 2 * umkehr(Math.hypot(L.w / 2 / L.fx, L.h / 2 / L.fy)) / GRAD;
+    return L;
+  }
+
+  // ---------- Kamera ----------
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+  // Schwenk: 0 = quer über den Platz, positiv nach +x (rechts vom Stativ aus). Neigung: positiv nach unten.
+  // Kamerasystem wie OpenCV: r = Bild rechts, d = Bild unten, f = Blickrichtung.
+  function ausrichtung(schwenk, neigung, roll) {
+    const p = schwenk * GRAD, t = neigung * GRAD, c = Math.cos(roll * GRAD), s = Math.sin(roll * GRAD);
+    const f = [Math.sin(p) * Math.cos(t), Math.cos(p) * Math.cos(t), -Math.sin(t)];
+    const r0 = [Math.cos(p), -Math.sin(p), 0];
+    const d0 = kreuz(f, r0);
+    return { f, r: [0, 1, 2].map(i => r0[i] * c + d0[i] * s), d: [0, 1, 2].map(i => d0[i] * c - r0[i] * s) };
+  }
+
+  function kameras(rig) {
+    const n = rig.kameras.length, mastY = -(FELD.breite / 2 + rig.abstand), z = rig.stativhoehe + OBJEKTIV_UEBER_STATIV;
+    return rig.kameras.map((k, i) => ({
+      i, L: linse(k.linse || rig.linse, rig.aufloesung), schwenk: k.schwenk, neigung: k.neigung, roll: rig.hochformat ? 90 : 0,
+      pos: [(i - (n - 1) / 2) * rig.kameraAbstand, mastY, z],
+      ...ausrichtung(k.schwenk, k.neigung, rig.hochformat ? 90 : 0),
+    }));
+  }
+
+  function projiziere(c, P) {
+    const v = [P[0] - c.pos[0], P[1] - c.pos[1], P[2] - c.pos[2]];
+    const x = dot(v, c.r), y = dot(v, c.d), z = dot(v, c.f);
+    const rho = Math.hypot(x, y), th = Math.atan2(rho, z);
+    if (th > c.L.thetaMax) return null;
+    const s = rho > 1e-12 ? thd(c.L.k, th) / rho : 0;
+    return [c.L.fx * x * s + c.L.cx, c.L.fy * y * s + c.L.cy];
+  }
+  const bildBreite = c => c.roll ? c.L.h : c.L.w;   // nur für die Anzeige
+  const imBild = (c, q) => !!q && Math.hypot((q[0] - c.L.cx) / c.L.fx, (q[1] - c.L.cy) / c.L.fy) <= thd(c.L.k, c.L.thetaMax) && q[0] >= -0.5 && q[0] <= c.L.w - 0.5 && q[1] >= -0.5 && q[1] <= c.L.h - 0.5;
+
+  function strahl(c, u, v) {
+    const xd = (u - c.L.cx) / c.L.fx, yd = (v - c.L.cy) / c.L.fy, td = Math.hypot(xd, yd);
+    const th = c.L.umkehr(td), s = td > 1e-12 ? Math.sin(th) / td : 0;
+    const x = xd * s, y = yd * s, z = Math.cos(th);
+    return [0, 1, 2].map(i => c.r[i] * x + c.d[i] * y + c.f[i] * z);
+  }
+
+  // Schnitt mit dem Boden, höchstens maxDist m entfernt (über dem Horizont: am Rand abgeschnitten)
+  function bodenpunkt(c, dir, maxDist = 160) {
+    const hor = Math.hypot(dir[0], dir[1]) || 1e-9;
+    let t = dir[2] < -1e-9 ? -c.pos[2] / dir[2] : Infinity;
+    if (t * hor > maxDist) t = maxDist / hor;
+    return [c.pos[0] + t * dir[0], c.pos[1] + t * dir[1]];
+  }
+
+  function bildrandAmBoden(c, n = 40) {
+    const { w, h } = c.L, pts = [];
+    for (let i = 0; i < n; i++) pts.push([-0.5 + w * i / n, -0.5]);
+    for (let i = 0; i < n; i++) pts.push([w - 0.5, -0.5 + h * i / n]);
+    for (let i = 0; i < n; i++) pts.push([w - 0.5 - w * i / n, h - 0.5]);
+    for (let i = 0; i < n; i++) pts.push([-0.5, h - 0.5 - h * i / n]);
+    return pts.map(([u, v]) => bodenpunkt(c, strahl(c, u, v)));
+  }
+
+  // ---------- Kennzahlen an einem Bodenpunkt ----------
+  function sieht(c, X, Y, kriterium) {
+    const f = projiziere(c, [X, Y, 0]);
+    if (!imBild(c, f)) return null;
+    const k = projiziere(c, [X, Y, KOPF]);
+    if (kriterium === 'ganz' && !imBild(c, k)) return null;
+    const e = 0.05, fx = projiziere(c, [X + e, Y, 0]), fy = projiziere(c, [X, Y + e, 0]);
+    if (!fx || !fy) return null;
+    // Jacobi-Matrix Boden -> Bild; Singulärwerte = px pro m in bester / schlechtester Richtung
+    const a = (fx[0] - f[0]) / e, b = (fy[0] - f[0]) / e, cc = (fx[1] - f[1]) / e, d = (fy[1] - f[1]) / e;
+    const S = a * a + b * b + cc * cc + d * d, det = a * d - b * cc, w = Math.sqrt(Math.max(0, S * S - 4 * det * det));
+    const sMax = Math.sqrt((S + w) / 2), sMin = Math.sqrt(Math.max(1e-12, (S - w) / 2));
+    return { tiefe: 1 / sMin, quer: 1 / sMax, spielerPx: k ? Math.hypot(k[0] - f[0], k[1] - f[1]) : NaN };
+  }
+
+  const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+
+  function linie(cams, Y, kriterium, schritt) {
+    const xs = []; for (let X = -FELD.laenge / 2; X <= FELD.laenge / 2 + 1e-9; X += schritt) xs.push(X);
+    const best = [], luecke = [], sichtbar = cams.map(() => []);
+    for (const X of xs) {
+      let b = null;
+      cams.forEach((c, i) => { const s = sieht(c, X, Y, kriterium); sichtbar[i].push(!!s); if (s && (!b || s.tiefe < b.tiefe)) b = s; });
+      if (b) best.push(b); else luecke.push(X);
+    }
+    const order = cams.map((c, i) => i).sort((i, j) => cams[i].schwenk - cams[j].schwenk);
+    let ueberlappMin = Infinity;
+    for (let q = 0; q + 1 < order.length; q++) {
+      const A = sichtbar[order[q]], B = sichtbar[order[q + 1]];
+      ueberlappMin = Math.min(ueberlappMin, A.filter((v, i) => v && B[i]).length * schritt);
+    }
+    return {
+      lueckeM: luecke.length * schritt,
+      tiefeMedian: median(best.map(s => s.tiefe)), tiefeMax: best.length ? Math.max(...best.map(s => s.tiefe)) : NaN,
+      querMedian: median(best.map(s => s.quer)),
+      spielerPxMin: best.length ? Math.min(...best.map(s => s.spielerPx)) : NaN,
+      ballPxMin: best.length ? Math.min(...best.map(s => BALL / s.quer)) : NaN,
+      ueberlappMin,
+    };
+  }
+
+  function bewerte(rig, opt = {}) {
+    const raster = opt.raster ?? 1, schritt = opt.schritt ?? 0.5, kriterium = rig.kriterium || 'ganz';
+    const cams = kameras(rig);
+    const nx = Math.round(FELD.laenge / raster), ny = Math.round(FELD.breite / raster);
+    const dx = FELD.laenge / nx, dy = FELD.breite / ny, N = nx * ny;
+    const anzahl = new Uint8Array(N), tiefe = new Float32Array(N).fill(Infinity), proKamera = cams.map(() => 0);
+    let n1 = 0, n2 = 0, tiefeFeldMax = 0;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const X = -FELD.laenge / 2 + (i + 0.5) * dx, Y = -FELD.breite / 2 + (j + 0.5) * dy, z = j * nx + i;
+      cams.forEach((c, q) => {
+        const s = sieht(c, X, Y, kriterium);
+        if (s) { anzahl[z]++; proKamera[q]++; if (s.tiefe < tiefe[z]) tiefe[z] = s.tiefe; }
+      });
+      if (anzahl[z] >= 1) { n1++; tiefeFeldMax = Math.max(tiefeFeldMax, tiefe[z]); }
+      if (anzahl[z] >= 2) n2++;
+    }
+    return {
+      abdeckung1: n1 / N, abdeckung2: n2 / N, tiefeFeldMax,
+      proKamera: proKamera.map(v => v / N),
+      fern: linie(cams, FELD.breite / 2, kriterium, schritt),
+      nah: linie(cams, -FELD.breite / 2, kriterium, schritt),
+      raster: { nx, ny, dx, dy, anzahl, tiefe },
+      linsen: cams.map(c => ({ hfov: c.L.hfov, vfov: c.L.vfov, dfov: c.L.dfov })),
+    };
+  }
+
+  // ---------- Optimierung: symmetrische Anordnung, Koordinatenabstieg ----------
+  function guete(e) {
+    const tiefe = isFinite(e.fern.tiefeMedian) ? e.fern.tiefeMedian : 10;
+    // Reihenfolge der Wichtigkeit: Platz ganz abgedeckt, Seitenlinien lückenlos, Überlappung an den Nahtstellen,
+    // feine Auflösung an der fernen Linie, möglichst viel doppelt gesehen
+    return 100 * e.abdeckung1 - 2 * (e.fern.lueckeM + e.nah.lueckeM) + Math.min(e.fern.ueberlappMin, 3) + Math.min(e.nah.ueberlappMin, 3) - 10 * tiefe + 5 * e.abdeckung2;
+  }
+
+  function symmetrisch(n, x) {
+    const mitte = n % 2, paare = [];
+    let i = mitte ? 1 : 0;
+    while (i < x.length) { paare.push([x[i], x[i + 1]]); i += 2; }
+    const links = paare.slice().reverse().map(([p, t]) => ({ schwenk: -p, neigung: t }));
+    const rechts = paare.map(([p, t]) => ({ schwenk: p, neigung: t }));
+    return [...links, ...(mitte ? [{ schwenk: 0, neigung: x[0] }] : []), ...rechts];
+  }
+
+  function startwinkel(rig, n, spreizung = 1, neigung = 25) {
+    const hf = linse(rig.linse, rig.aufloesung)[rig.hochformat ? 'vfov' : 'hfov'];
+    const A = Math.max(0, Math.min(85, (88 - hf / 2) * spreizung));
+    const x = n % 2 ? [neigung] : [];
+    for (let k = 1; k <= Math.floor(n / 2); k++) {
+      const p = n === 1 ? 0 : n % 2 ? A * k / ((n - 1) / 2) : A * (2 * k - 1) / (n - 1);
+      x.push(p, neigung);
+    }
+    return x;
+  }
+
+  function optimiere(rig) {
+    const n = rig.kameras.length;
+    const auswerten = x => guete(bewerte({ ...rig, kameras: symmetrisch(n, x) }, { raster: 3, schritt: 1 }));
+    let best = null, bestG = -Infinity;
+    for (const [sp, ne] of [[1, 25], [0.8, 20], [1.15, 30]]) {
+      let x = startwinkel(rig, n, sp, ne), g = auswerten(x);
+      for (const schritt of [8, 4, 2, 1, 0.5]) {
+        let besser = true;
+        while (besser) {
+          besser = false;
+          for (let i = 0; i < x.length; i++) for (const s of [schritt, -schritt]) {
+            const y = x.slice(); y[i] = Math.max(0, Math.min(i % 2 === (n % 2 ? 1 : 0) ? 90 : 70, y[i] + s));
+            const gy = auswerten(y);
+            if (gy > g + 1e-6) { x = y; g = gy; besser = true; }
+          }
+        }
+      }
+      if (g > bestG) { bestG = g; best = x; }
+    }
+    return { ...rig, kameras: symmetrisch(n, best).map(k => ({ ...k, schwenk: Math.round(k.schwenk * 2) / 2, neigung: Math.round(k.neigung * 2) / 2 })) };
+  }
+
+  // ---------- Zustand: reiner Reducer ----------
+  const START = { linse: 'rollei9splus', aufloesung: '4K', stativhoehe: 5.0, abstand: 5, kameraAbstand: 0.12, hochformat: false, kriterium: 'ganz', kameras: [] };
+
+  function verteile(rig, n) { return { ...rig, kameras: symmetrisch(n, startwinkel(rig, n)) }; }
+
+  function reduziere(rig, a) {
+    switch (a.typ) {
+      case 'laden': return { ...START, ...a.rig };
+      case 'linse': return { ...rig, linse: a.id, kameras: rig.kameras.map(({ linse, ...k }) => k) };
+      case 'aufloesung': return { ...rig, aufloesung: a.wert };
+      case 'anzahl': return verteile(rig, a.n);
+      case 'hoehe': return { ...rig, stativhoehe: Math.min(5, a.m) };
+      case 'abstand': return { ...rig, abstand: a.m };
+      case 'hochformat': return { ...rig, hochformat: a.an };
+      case 'kriterium': return { ...rig, kriterium: a.wert };
+      case 'kamera': return { ...rig, kameras: rig.kameras.map((k, i) => i === a.i ? { ...k, ...a.werte } : k) };
+      case 'optimieren': return optimiere(rig);
+      default: return rig;
+    }
+  }
+
+  // Für Blender: Pose als rotation_euler (Blender-Kamera blickt entlang -Z)
+  function export_(rig) {
+    return {
+      prototyp: 'referenz-rig, Issue #11, WEGWERFEN',
+      feld: FELD, rig,
+      kameras: kameras(rig).map(c => ({
+        name: `Kamera_Rig_${c.i + 1}`, position: c.pos.map(v => +v.toFixed(4)),
+        schwenk: c.schwenk, neigung: c.neigung, roll: c.roll,
+        blender_rotation_euler_grad: [90 - c.neigung, 0, -c.schwenk].map(v => +v.toFixed(4)), blender_roll_um_blickachse_grad: c.roll,
+        linse: { id: c.L.id, name: c.L.name, profil: c.L.profil, modell: 'opencv_fisheye', w: c.L.w, h: c.L.h, fx: c.L.fx, fy: c.L.fy, cx: c.L.cx, cy: c.L.cy, k: c.L.k },
+      })),
+    };
+  }
+
+  return { FELD, KOPF, LINSEN, BREITEN, START, linse, kameras, projiziere, imBild, strahl, bildrandAmBoden, bewerte, optimiere, reduziere, export: export_, OBJEKTIV_UEBER_STATIV };
+})();
+if (typeof module !== 'undefined') module.exports = RigModel;
+</script>
+
+<!-- ================================================================== -->
+<!-- Seite: dünne Hülle über RigModel                                   -->
+<!-- ================================================================== -->
+<script>
+const M = RigModel;
+const FARBEN = ['#d1495b', '#edae49', '#00798c', '#6a4c93', '#30638e'];
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => isFinite(v) ? v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const pct = v => fmt(100 * v, 1) + ' %';
+
+let rig = M.reduziere(M.reduziere(M.START, { typ: 'anzahl', n: 3 }), { typ: 'optimieren' });
+let eval_ = null, vorher = null, letzteAktion = '';
+const gemerkt = [];
+
+function tue(aktion, beschreibung) {
+  vorher = eval_;
+  const lang = aktion.typ === 'optimieren' || aktion.typ === 'laden' && aktion.optimieren;
+  if (lang) $('rechnet').textContent = 'rechnet …';
+  setTimeout(() => {
+    rig = M.reduziere(rig, aktion);
+    if (aktion.optimieren) rig = M.reduziere(rig, { typ: 'optimieren' });
+    letzteAktion = beschreibung || '';
+    $('rechnet').textContent = '';
+    zeichne();
+  }, lang ? 20 : 0);
+}
+
+// ---------- Bedienelemente ----------
+for (const [id, L] of Object.entries(M.LINSEN)) $('linse').add(new Option(L.name, id));
+for (let n = 1; n <= 5; n++) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => tue({ typ: 'anzahl', n }, `${n} Kamera(s), Winkel grob verteilt`); $('anzahl').append(b); }
+$('linse').onchange = e => tue({ typ: 'linse', id: e.target.value }, `Kameramodell: ${M.LINSEN[e.target.value].name}`);
+$('aufloesung').onchange = e => tue({ typ: 'aufloesung', wert: e.target.value }, `Auflösung: ${e.target.value}`);
+$('hoehe').oninput = e => tue({ typ: 'hoehe', m: +e.target.value }, `Stativhöhe: ${fmt(+e.target.value, 1)} m`);
+$('abstand').oninput = e => tue({ typ: 'abstand', m: +e.target.value }, `Abstand: ${fmt(+e.target.value, 1)} m`);
+$('hochformat').onchange = e => tue({ typ: 'hochformat', an: e.target.checked }, e.target.checked ? 'Hochformat' : 'Querformat');
+$('kriterium').onchange = e => tue({ typ: 'kriterium', wert: e.target.value }, 'Kriterium geändert');
+$('optimieren').onclick = () => tue({ typ: 'optimieren' }, 'Schwenk und Neigung optimiert');
+$('faerbung').onchange = () => zeichneKarte();
+$('merken').onclick = () => { gemerkt.push({ rig: structuredClone(rig), e: eval_ }); zeichneVergleich(); };
+$('exportKopieren').onclick = () => navigator.clipboard.writeText($('export').value);
+$('exportLaden').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('export').value], { type: 'application/json' })); a.download = 'rig-variante.json'; a.click(); };
+
+function bedienelemente() {
+  $('linse').value = rig.kameras.some(k => k.linse) ? rig.linse : rig.linse;
+  const L = M.linse(rig.linse, rig.aufloesung);
+  const gemischt = rig.kameras.some(k => k.linse && k.linse !== rig.linse);
+  $('linseInfo').innerHTML = `Bildwinkel h ${fmt(L.hfov, 0)}° · v ${fmt(L.vfov, 0)}° · diag ${fmt(L.dfov, 0)}°, f = ${fmt(L.fx, 0)} px bei ${L.w}×${L.h}<br>Profil: ${L.profil}${L.skaliert ? ' · <b>auf diese Auflösung skaliert</b>' : ''}${L.ungueltig > 0.001 ? `<br><b>Profil am Bildrand unbrauchbar:</b> ${fmt(100 * L.ungueltig, 1)} % der Bildfläche (Ecken/Rand) zählen nicht, eigene Kalibrierung nötig` : ''}${L.gewaehlt > L.w ? `<br><b>${rig.aufloesung} ist hochgerechnet:</b> gerechnet mit der echten Breite von ${L.w} px` : ''}${gemischt ? '<br><b>Gemischt:</b> einzelne Kameras haben ein eigenes Profil (siehe unten).' : ''}`;
+  $('aufloesung').value = rig.aufloesung;
+  [...$('anzahl').children].forEach((b, i) => b.classList.toggle('aktiv', i + 1 === rig.kameras.length));
+  $('hoehe').value = rig.stativhoehe; $('hoeheW').textContent = `${fmt(rig.stativhoehe, 1)} m (Objektive bei ${fmt(rig.stativhoehe + M.OBJEKTIV_UEBER_STATIV, 2)} m)`;
+  $('abstand').value = rig.abstand; $('abstandW').textContent = `${fmt(rig.abstand, 1)} m`;
+  $('hochformat').checked = rig.hochformat; $('kriterium').value = rig.kriterium;
+  const box = $('kameras'); box.innerHTML = '';
+  rig.kameras.forEach((k, i) => {
+    const d = document.createElement('div'); d.className = 'kam';
+    d.innerHTML = `<div><b style="background:${FARBEN[i]}"></b>Kamera ${i + 1}${k.linse ? ` · <span class="hinweis">${M.LINSEN[k.linse].name}</span>` : ''} · sieht ${pct(eval_ ? eval_.proKamera[i] : 0)} des Platzes</div>
+      <label class="feld">Schwenk: <span class="wert">${fmt(k.schwenk, 1)}°</span> (negativ = links)</label><input type="range" min="-90" max="90" step="0.5" value="${k.schwenk}">
+      <label class="feld">Neigung: <span class="wert">${fmt(k.neigung, 1)}°</span> nach unten</label><input type="range" min="0" max="70" step="0.5" value="${k.neigung}">`;
+    const [s, n] = d.querySelectorAll('input');
+    s.oninput = () => tue({ typ: 'kamera', i, werte: { schwenk: +s.value } }, `Kamera ${i + 1}: Schwenk ${s.value}°`);
+    n.oninput = () => tue({ typ: 'kamera', i, werte: { neigung: +n.value } }, `Kamera ${i + 1}: Neigung ${n.value}°`);
+    box.append(d);
+  });
+}
+
+// ---------- Kennzahlen ----------
+const KENNZAHLEN = [
+  ['Platz abgedeckt (≥ 1 Kamera)', e => e.abdeckung1, pct, +1],
+  ['Platz doppelt gesehen (≥ 2)', e => e.abdeckung2, pct, +1],
+  ['Lücke an ferner Seitenlinie', e => e.fern.lueckeM, v => fmt(v, 1) + ' m', -1],
+  ['Lücke an naher Seitenlinie', e => e.nah.lueckeM, v => fmt(v, 1) + ' m', -1],
+  ['Ferne Seitenlinie: m/px quer zur Linie (Median)', e => e.fern.tiefeMedian, v => fmt(v, 2) + ' m', -1],
+  ['Ferne Seitenlinie: m/px quer (schlechtester Punkt)', e => e.fern.tiefeMax, v => fmt(v, 2) + ' m', -1],
+  ['Ferne Seitenlinie: m/px entlang (Median)', e => e.fern.querMedian, v => fmt(100 * v, 1) + ' cm', -1],
+  ['Kleinster Spieler im Bild', e => e.fern.spielerPxMin, v => fmt(v, 0) + ' px', +1],
+  ['Kleinster Ball im Bild', e => e.fern.ballPxMin, v => fmt(v, 1) + ' px', +1],
+  ['Überlappung benachbarter Kameras, fern (min)', e => e.fern.ueberlappMin, v => isFinite(v) ? fmt(v, 1) + ' m' : '–', +1],
+  ['Überlappung benachbarter Kameras, nah (min)', e => e.nah.ueberlappMin, v => isFinite(v) ? fmt(v, 1) + ' m' : '–', +1],
+  ['Schlechteste Auflösung im ganzen Feld (quer)', e => e.tiefeFeldMax, v => fmt(v, 2) + ' m/px', -1],
+];
+
+function zeichneKennzahlen() {
+  $('aenderung').textContent = letzteAktion ? 'Zuletzt: ' + letzteAktion : '';
+  $('kennzahlen').innerHTML = KENNZAHLEN.map(([n, f, fm, gut]) => {
+    const v = f(eval_), a = vorher ? f(vorher) : v;
+    const diff = isFinite(v) && isFinite(a) ? v - a : 0, geaendert = Math.abs(diff) > 1e-6;
+    const kl = geaendert ? (diff * gut > 0 ? 'besser' : 'schlechter') : '';
+    return `<div class="kz ${geaendert ? 'geaendert' : ''}"><div class="n">${n}</div><div class="v">${fm(v)}</div><div class="d ${kl}">${geaendert ? (diff > 0 ? '▲ ' : '▼ ') + 'vorher ' + fm(a) : ''}</div></div>`;
+  }).join('');
+}
+
+// ---------- Draufsicht ----------
+const FELDLINIEN = (() => {
+  const L = 52.5, B = 34, seg = [];
+  const rechteck = (x0, y0, x1, y1) => seg.push([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
+  rechteck(-L, -B, L, B); seg.push([[0, -B], [0, B]]);
+  seg.push(Array.from({ length: 73 }, (_, i) => [9.15 * Math.cos(i * Math.PI / 36), 9.15 * Math.sin(i * Math.PI / 36)]));
+  for (const s of [-1, 1]) { rechteck(s * L, -20.16, s * (L - 16.5), 20.16); rechteck(s * L, -9.16, s * (L - 5.5), 9.16); }
+  return seg;
+})();
+
+function zeichneKarte() {
+  const cv = $('karte'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const X0 = -60, X1 = 60, Y0 = -34 - Math.max(8, rig.abstand + 3), Y1 = 38;
+  const s = Math.min(W / (X1 - X0), H / (Y1 - Y0));
+  const px = (x, y) => [(x - X0) * s + (W - (X1 - X0) * s) / 2, H - (y - Y0) * s];
+  g.clearRect(0, 0, W, H); g.fillStyle = '#eef2f0'; g.fillRect(0, 0, W, H);
+  const { nx, ny, dx, dy, anzahl, tiefe } = eval_.raster, modus = $('faerbung').value;
+  const farbeAnzahl = ['#f4b6a6', '#cfe8ef', '#7cc0d3', '#2b8cab', '#0b5d75', '#063d4e'];
+  const farbeTiefe = v => { const t = Math.max(0, Math.min(1, (v - 0.1) / 1.4)); const l = 30 + 60 * t; return `hsl(194, 70%, ${l}%)`; };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const z = j * nx + i, [a, b] = px(-52.5 + i * dx, -34 + (j + 1) * dy);
+    g.fillStyle = anzahl[z] === 0 ? '#f4b6a6' : modus === 'anzahl' ? farbeAnzahl[Math.min(5, anzahl[z])] : farbeTiefe(tiefe[z]);
+    g.fillRect(a, b, dx * s + 0.6, dy * s + 0.6);
+  }
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1.5;
+  for (const p of FELDLINIEN) { g.beginPath(); p.forEach(([x, y], k) => { const [a, b] = px(x, y); k ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); }
+  // Bildränder am Boden
+  const cams = M.kameras(rig);
+  cams.forEach((c, i) => {
+    const poly = M.bildrandAmBoden(c);
+    g.strokeStyle = FARBEN[i]; g.lineWidth = 2; g.setLineDash([6, 4]); g.beginPath();
+    poly.forEach(([x, y], k) => { const [a, b] = px(x, y); k ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); g.stroke(); g.setLineDash([]);
+  });
+  // Stativ
+  const [ma, mb] = px(0, cams[0].pos[1]);
+  g.fillStyle = '#1d2327'; g.beginPath(); g.arc(ma, mb, 5, 0, 7); g.fill();
+  g.fillStyle = '#1d2327'; g.font = '12px system-ui'; g.fillText(`Stativ ${fmt(rig.stativhoehe, 1)} m`, ma + 8, mb + 4);
+  // Legende
+  $('legende').innerHTML = modus === 'anzahl'
+    ? `<span><i style="background:#f4b6a6"></i>nicht abgedeckt</span>` + [1, 2, 3, 4].map(n => `<span><i style="background:${farbeAnzahl[n]}"></i>${n}${n === 4 ? '+' : ''} Kamera${n > 1 ? 's' : ''}</span>`).join('') + cams.map((c, i) => `<span><i style="background:none;border:2px dashed ${FARBEN[i]}"></i>Bildrand Kamera ${i + 1}</span>`).join('')
+    : `<span><i style="background:#f4b6a6"></i>nicht abgedeckt</span>` + [0.1, 0.3, 0.6, 1.0, 1.5].map(v => `<span><i style="background:${farbeTiefe(v)}"></i>${fmt(v, 1)} m/px</span>`).join('') + '<span>(quer zur Blickrichtung, beste Kamera; heller = gröber)</span>';
+}
+
+// ---------- Kameraansichten ----------
+function zeichneAnsichten() {
+  const box = $('ansichten'); box.innerHTML = '';
+  M.kameras(rig).forEach((c, i) => {
+    const hoch = !!c.roll, bw = hoch ? 150 : 300, bh = hoch ? 266 : 169;
+    const d = document.createElement('div'); d.className = 'ansicht';
+    const cv = document.createElement('canvas'); cv.width = bw * 2; cv.height = bh * 2; cv.style.width = bw + 'px'; cv.style.border = `2px solid ${FARBEN[i]}`;
+    const g = cv.getContext('2d'); g.scale(2, 2);
+    // Bildkoordinaten (u,v) -> Canvas; bei Hochformat ist das Sensorbild um 90° gedreht
+    const zu = ([u, v]) => hoch ? [(c.L.h - v) / c.L.h * bw, u / c.L.w * bh] : [u / c.L.w * bw, v / c.L.h * bh];
+    g.fillStyle = '#9fc5d6'; g.fillRect(0, 0, bw, bh);
+    // Boden einfärben: Raster über das Bild, Strahl trifft Boden?
+    const n = 40;
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+      const u = (a + 0.5) / n * c.L.w, v = (b + 0.5) / n * c.L.h, r = M.strahl(c, u, v);
+      if (r[2] < 0) { const t = -c.pos[2] / r[2], X = c.pos[0] + t * r[0], Y = c.pos[1] + t * r[1]; g.fillStyle = Math.abs(X) <= 52.5 && Math.abs(Y) <= 34 ? '#4f8a4b' : '#6f9a5e'; }
+      else continue;
+      const [p, q] = zu([u - c.L.w / n / 2, v - c.L.h / n / 2]), [p2, q2] = zu([u + c.L.w / n / 2, v + c.L.h / n / 2]);
+      g.fillRect(Math.min(p, p2), Math.min(q, q2), Math.abs(p2 - p) + 0.5, Math.abs(q2 - q) + 0.5);
+    }
+    g.strokeStyle = '#fff'; g.lineWidth = 1;
+    for (const poly of FELDLINIEN) {
+      g.beginPath(); let an = false;
+      for (let k = 0; k + 1 < poly.length; k++) {
+        const [x0, y0] = poly[k], [x1, y1] = poly[k + 1], m = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.5));
+        for (let t = 0; t <= m; t++) {
+          const q = M.projiziere(c, [x0 + (x1 - x0) * t / m, y0 + (y1 - y0) * t / m, 0]);
+          if (!q || !M.imBild(c, q)) { an = false; continue; }
+          const [a, b] = zu(q); an ? g.lineTo(a, b) : g.moveTo(a, b); an = true;
+        }
+      }
+      g.stroke();
+    }
+    g.strokeStyle = '#fff'; g.lineWidth = 2;
+    for (const [X, Y] of [[-52.5, 34], [-26, 34], [0, 34], [26, 34], [52.5, 34], [-52.5, -34], [52.5, -34], [0, 0]]) {
+      const f = M.projiziere(c, [X, Y, 0]), k = M.projiziere(c, [X, Y, M.KOPF]);
+      if (f && k && M.imBild(c, f)) { const [a, b] = zu(f), [a2, b2] = zu(k); g.beginPath(); g.moveTo(a, b); g.lineTo(a2, b2); g.stroke(); }
+    }
+    d.append(cv);
+    const t = document.createElement('div'); t.textContent = `Kamera ${i + 1}: Schwenk ${fmt(c.schwenk, 1)}°, Neigung ${fmt(c.neigung, 1)}°`; d.append(t);
+    box.append(d);
+  });
+}
+
+// ---------- Vergleich ----------
+function name(r) {
+  const ls = [...new Set(r.kameras.map(k => M.LINSEN[k.linse || r.linse].name))].join(' + ');
+  return `${r.kameras.length}× ${ls} · ${r.aufloesung} · ${fmt(r.stativhoehe, 1)} m${r.hochformat ? ' · hoch' : ''} · ${fmt(r.abstand, 1)} m hinter Linie`;
+}
+function zeichneVergleich() {
+  const kopf = ['Variante', 'abgedeckt', '≥ 2', 'Lücke fern', 'm/px quer fern (Median / max)', 'Spieler min', 'Ball min', 'Überl. fern / nah'];
+  $('vergleich').innerHTML = `<tr>${kopf.map(k => `<th>${k}</th>`).join('')}</tr>` + gemerkt.map(({ rig: r, e }, i) =>
+    `<tr class="laden" data-i="${i}"><td>${name(r)}</td><td>${pct(e.abdeckung1)}</td><td>${pct(e.abdeckung2)}</td><td>${fmt(e.fern.lueckeM, 1)} m</td><td>${fmt(e.fern.tiefeMedian)} / ${fmt(e.fern.tiefeMax)}</td><td>${fmt(e.fern.spielerPxMin, 0)} px</td><td>${fmt(e.fern.ballPxMin, 1)} px</td><td>${fmt(e.fern.ueberlappMin, 1)} / ${fmt(e.nah.ueberlappMin, 1)} m</td></tr>`).join('');
+  $('vergleich').querySelectorAll('tr.laden').forEach(tr => tr.onclick = () => tue({ typ: 'laden', rig: structuredClone(gemerkt[+tr.dataset.i].rig) }, 'Gemerkte Variante geladen'));
+}
+
+// ---------- Geführte Durchgänge ----------
+const BESTAND = { linse: 'annahme140', aufloesung: '1080p', stativhoehe: 4.70, abstand: 5, kameraAbstand: 0.12, hochformat: false, kriterium: 'ganz',
+  kameras: [{ schwenk: -40, neigung: 27.5 }, { schwenk: 0, neigung: 30, linse: 'annahme170' }, { schwenk: 40, neigung: 27.5 }] };
+const SZENEN = [
+  { titel: 'Bestand', text: 'Die untere Ebene des Masts aus <code>kameras.py</code> (4,80 m): in der Mitte eine AKASO mit angenommenen 170°, daneben zwei K-06 mit angenommenen 140°. <b>Worauf achten:</b> Mit dem echten Linsenprofil der EK7000 (ca. 99° statt 148° horizontal) bleibt der Platz zwar abgedeckt, der doppelt gesehene Anteil fällt aber von rund 95 % auf rund 73 %. Weil die echte Linse enger ist, sind die Pixel an der fernen Linie feiner, als die Szene annimmt. Bei 1080p bleibt es trotzdem bei etwa 1 m pro Pixel quer zur Linie.',
+    schritte: [
+      ['Bestand laden (Herstellerangaben)', { typ: 'laden', rig: BESTAND }],
+      ['Echtes Profil einsetzen: AKASO EK7000, 1080p', { typ: 'linse', id: 'ek7000' }],
+      ['Variante merken', 'merken'],
+      ['Winkel neu optimieren', { typ: 'optimieren' }],
+      ['Variante merken', 'merken'],
+    ] },
+  { titel: 'Anzahl', text: 'Gleiche Kamera (Rollei 9s Plus, 4K) auf 5 m. Für jede Anzahl werden Schwenk und Neigung optimiert. <b>Worauf achten:</b> Schon 2 Kameras decken den Platz lückenlos ab, die Überlappung an der nahen Linie ist dann aber knapp. Mit 3 Kameras sehen rund drei Viertel des Platzes zwei Kameras. Ab 4 Kameras gibt es nur noch Redundanz. Die Auflösung an der fernen Linie bleibt bei rund 0,5 m/px, weil sie von Brennweite, Höhe und Auflösung abhängt, nicht von der Anzahl.',
+    schritte: [2, 3, 4, 5].flatMap(n => [[`${n} Kameras, optimiert`, { typ: 'laden', rig: { ...RigModel.START, kameras: Array(n).fill({ schwenk: 0, neigung: 25 }) }, optimieren: true, n }], ['Variante merken', 'merken']]) },
+  { titel: 'Höhe', text: '3 Kameras Rollei 9s Plus, 4K. Die Höhe des Stativs bestimmt, wie flach der Blick auf die ferne Seitenlinie fällt. <b>Worauf achten:</b> m/px quer zur Linie wächst etwa mit 1/Höhe: rund 0,53 m bei 5 m, 0,66 m bei 4 m, 0,87 m bei 3 m. Ein Pixel Fehler am Fußpunkt ist an der fernen Linie also mindestens ein halber Meter. Die Abdeckung hängt kaum von der Höhe ab.',
+    schritte: [5, 4, 3].flatMap(h => [[`Stativ ${h} m, optimiert`, { typ: 'laden', rig: { ...RigModel.START, stativhoehe: h, kameras: Array(3).fill({ schwenk: 0, neigung: 25 }) }, optimieren: true }], ['Variante merken', 'merken']]) },
+  { titel: 'Abstand', text: '3 Kameras auf 5 m. Wie weit hinter der Seitenlinie darf das Stativ stehen? <b>Worauf achten:</b> Bei 1 m hinter der Linie passt ein Spieler direkt vor dem Stativ nicht mehr ganz ins Bild, an der nahen Linie entsteht eine Lücke. Bei 10 m wird die ferne Seite nur wenig gröber, die Überlappung aber großzügig. 3–5 m sind ein guter Kompromiss.',
+    schritte: [1, 5, 10].flatMap(a => [[`${a} m hinter der Linie, optimiert`, { typ: 'laden', rig: { ...RigModel.START, abstand: a, kameras: Array(3).fill({ schwenk: 0, neigung: 25 }) }, optimieren: true }], ['Variante merken', 'merken']]) },
+  { titel: 'Modell', text: 'Gleiche Anordnung (3 Kameras, 5 m), verschiedene Linsen. <b>Worauf achten:</b> Alle günstigen Linsen haben 95–107° horizontal. Entscheidend ist, ob das 4K echt ist. Die EK7000 Pro (echt ≈ 2688 px) und die SJ4000 Air (echt ≈ 2560 px) werden hier mit ihrer echten Breite gerechnet und sind an der fernen Linie spürbar gröber.',
+    schritte: ['rollei9splus', 'ek7000pro', 'sj4000air', 'v50elite', 'yi4k'].flatMap(id => [[`${RigModel.LINSEN[id].name}, optimiert`, { typ: 'laden', rig: { ...RigModel.START, linse: id, kameras: Array(3).fill({ schwenk: 0, neigung: 25 }) }, optimieren: true }], ['Variante merken', 'merken']]) },
+  { titel: 'Auflösung', text: '3 Kameras Rollei 9s Plus auf 5 m, gleiche Winkel, verschiedene Aufnahmeauflösungen. <b>Worauf achten:</b> m/px wächst linear, wenn die echte Auflösung sinkt. Viele günstige Kameras rechnen „4K“ aus einem kleineren Sensorbild hoch. Dann gilt in Wahrheit die Zeile für 2.7K oder 1080p.',
+    schritte: ['4K', '2.7K', '1080p'].flatMap(a => [[`${a}, optimiert`, { typ: 'laden', rig: { ...RigModel.START, aufloesung: a, kameras: Array(3).fill({ schwenk: 0, neigung: 25 }) }, optimieren: true }], ['Variante merken', 'merken']]) },
+  { titel: 'Hochformat', text: 'Kameras um 90° gedreht: mehr Bildwinkel nach oben und unten, weniger zur Seite. <b>Worauf achten:</b> 3 Kameras hochkant decken zwar alles ab, überlappen aber kaum. Für die gleiche Überlappung wie quer braucht es 5. Die Auflösung an der fernen Linie bleibt gleich, Hochformat bringt hier also nichts.',
+    schritte: [3, 4, 5].flatMap(n => [[`${n} Kameras hochkant, optimiert`, { typ: 'laden', rig: { ...RigModel.START, hochformat: true, kameras: Array(n).fill({ schwenk: 0, neigung: 25 }) }, optimieren: true }], ['Variante merken', 'merken']]) },
+];
+let szene = 0, schritt = 0;
+function zeichneSzenen() {
+  $('tabs').innerHTML = ''; SZENEN.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.titel; b.className = i === szene ? 'aktiv' : ''; b.onclick = () => { szene = i; schritt = 0; zeichneSzenen(); }; $('tabs').append(b); });
+  const s = SZENEN[szene];
+  $('szene').innerHTML = `<p>${s.text}</p><p class="hinweis">Der erste Schritt setzt einen festen Ausgangszustand. Optimieren dauert einige Sekunden.</p><div class="schritte"></div>`;
+  const box = $('szene').querySelector('.schritte');
+  s.schritte.forEach(([t, a], i) => {
+    const b = document.createElement('button'); b.textContent = `${i + 1}. ${t}`;
+    b.className = i < schritt ? 'erledigt' : i === schritt ? 'naechster' : '';
+    b.onclick = () => {
+      if (a === 'merken') { gemerkt.push({ rig: structuredClone(rig), e: eval_ }); zeichneVergleich(); }
+      else tue(a, `${s.titel}: ${t}`);
+      schritt = i + 1; zeichneSzenen();
+    };
+    box.append(b);
+  });
+}
+
+function zeichne() {
+  eval_ = M.bewerte(rig);
+  bedienelemente(); zeichneKennzahlen(); zeichneKarte(); zeichneAnsichten();
+  $('export').value = JSON.stringify(M.export(rig), null, 1);
+}
+zeichneSzenen();
+zeichne();
+</script>
+</body>
+</html>

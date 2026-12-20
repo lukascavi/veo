@@ -1,0 +1,137 @@
+{
+ "prototyp": "referenz-rig, Issue #11, WEGWERFEN",
+ "feld": {
+  "laenge": 105,
+  "breite": 68
+ },
+ "rig": {
+  "linse": "rollei9splus",
+  "aufloesung": "4K",
+  "stativhoehe": 5,
+  "abstand": 5,
+  "kameraAbstand": 0.12,
+  "hochformat": false,
+  "kriterium": "ganz",
+  "kameras": [
+   {
+    "schwenk": -33.5,
+    "neigung": 25
+   },
+   {
+    "schwenk": 0,
+    "neigung": 10.5
+   },
+   {
+    "schwenk": 33.5,
+    "neigung": 25
+   }
+  ]
+ },
+ "kameras": [
+  {
+   "name": "Kamera_Rig_1",
+   "position": [
+    -0.12,
+    -39,
+    5.1
+   ],
+   "schwenk": -33.5,
+   "neigung": 25,
+   "roll": 0,
+   "blender_rotation_euler_grad": [
+    65,
+    0,
+    33.5
+   ],
+   "blender_roll_um_blickachse_grad": 0,
+   "linse": {
+    "id": "rollei9splus",
+    "name": "Rollei Actioncam 9s Plus",
+    "profil": "Rollei_9s Plus_2.75 mm 2.8__4k_16by9_3840x2160-60.00fps",
+    "modell": "opencv_fisheye",
+    "w": 3840,
+    "h": 2160,
+    "fx": 2113.88,
+    "fy": 2113.97,
+    "cx": 1973.09,
+    "cy": 1031.82,
+    "k": [
+     -0.051759,
+     0.077567,
+     -0.083528,
+     -0.035014
+    ]
+   }
+  },
+  {
+   "name": "Kamera_Rig_2",
+   "position": [
+    0,
+    -39,
+    5.1
+   ],
+   "schwenk": 0,
+   "neigung": 10.5,
+   "roll": 0,
+   "blender_rotation_euler_grad": [
+    79.5,
+    0,
+    0
+   ],
+   "blender_roll_um_blickachse_grad": 0,
+   "linse": {
+    "id": "rollei9splus",
+    "name": "Rollei Actioncam 9s Plus",
+    "profil": "Rollei_9s Plus_2.75 mm 2.8__4k_16by9_3840x2160-60.00fps",
+    "modell": "opencv_fisheye",
+    "w": 3840,
+    "h": 2160,
+    "fx": 2113.88,
+    "fy": 2113.97,
+    "cx": 1973.09,
+    "cy": 1031.82,
+    "k": [
+     -0.051759,
+     0.077567,
+     -0.083528,
+     -0.035014
+    ]
+   }
+  },
+  {
+   "name": "Kamera_Rig_3",
+   "position": [
+    0.12,
+    -39,
+    5.1
+   ],
+   "schwenk": 33.5,
+   "neigung": 25,
+   "roll": 0,
+   "blender_rotation_euler_grad": [
+    65,
+    0,
+    -33.5
+   ],
+   "blender_roll_um_blickachse_grad": 0,
+   "linse": {
+    "id": "rollei9splus",
+    "name": "Rollei Actioncam 9s Plus",
+    "profil": "Rollei_9s Plus_2.75 mm 2.8__4k_16by9_3840x2160-60.00fps",
+    "modell": "opencv_fisheye",
+    "w": 3840,
+    "h": 2160,
+    "fx": 2113.88,
+    "fy": 2113.97,
+    "cx": 1973.09,
+    "cy": 1031.82,
+    "k": [
+     -0.051759,
+     0.077567,
+     -0.083528,
+     -0.035014
+    ]
+   }
+  }
+ ]
+}
