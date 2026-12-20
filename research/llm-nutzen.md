@@ -100,7 +100,7 @@ Derselbe Kontaktbogen-Aufruf liefert die Klasse „Sonstige“ mit. Personen au�
 
 - **Geeignet:** Man legt dem LLM das Ausgabevideo-Bild (links Kamera, rechts Draufsicht) für *verdächtige* Zeitpunkte vor, die die Pipeline selbst markiert (ID-Wechsel-Kandidaten, Sprünge, fehlende Spieler). Gefragt wird, ob Draufsicht und Kamerabild zueinander passen, mit strukturierter Begründung. Das eignet sich als Triage-Hilfe für Menschen und als Diagnose bei realen Aufnahmen ohne Ground Truth.
 - **Ungeeignet:** als Metrik. Zählen und Positionen sind laut Doku approximativ. Die Metriken (Positionsfehler, Recall, ID-Wechsel) werden gegen die Ground Truth gerechnet (Ticket #8).
-- Kosten: 100–500 Prüfbilder pro Spiel × 2.700–4.800 Token mit Opus 5.5 kosten etwa 2–13 $ (Standard) pro Spiel. Mit Batch halbiert sich das.
+- Kosten: 100–500 Prüfbilder pro Spiel × 2.700–4.800 Bild-Token, plus Prompt und 1.000 Output-Token, kosten mit Opus 5.5 etwa 3–21 $ (Standard) pro Spiel. Mit Batch halbiert sich das.
 
 ### 7. Entwicklungswerkzeuge (außerhalb der Laufzeit-Pipeline): **ja**
 
